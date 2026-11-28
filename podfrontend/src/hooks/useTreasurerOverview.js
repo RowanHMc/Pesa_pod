@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { getChamaRounds } from "../api/cycles";
 import { getRoundContributions } from "../api/contributions";
 
-function useTreasurerOverview(cycle) {
+function useTreasurerOverview(cycle, refreshVersion = 0) {
     const [round, setRound] = useState(null);
     const [contributions, setContributions] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -75,7 +75,7 @@ function useTreasurerOverview(cycle) {
         return () => {
             isMounted = false;
         };
-    }, [cycle?.id, cycle?.current_round]);
+    }, [cycle?.id, cycle?.current_round, refreshVersion]);
 
     const expectedAmount = contributions.reduce(
         (total, item) => total + Number(item.amount_due || 0),

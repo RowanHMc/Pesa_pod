@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { activateSavingsCycle, cancelSavingsCycle, createSavingsCycle,} from "../../api/cycles";
 import useChama from "../../hooks/useChama";
 import useChamaCycles from "../../hooks/useChamaCycles";
-import usePendingPayments from "../../hooks/usePendingPayments";
+// import usePendingPayments from "../../hooks/usePendingPayments";
 import MemberCycleCard from "../dashboard/MemberCycleCard";
 import TreasurerDashboard from "../dashboard/TreasurerDashboard";
 
@@ -11,21 +11,6 @@ const panel = "space-y-3 rounded-xl border border-slate-100 bg-white p-5";
 const field = "mt-1 w-full rounded-lg border border-slate-200 px-3 py-2";
 const button ="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-powder-light disabled:opacity-50";
     
-function TreasurerTools({ chama, cycle }) {
-    const { payments, loading, error, refetch } = usePendingPayments(chama.chama_id);
-
-    return (
-        <TreasurerDashboard
-            chama={chama}
-            cycle={cycle}
-            payments={payments}
-            loading={loading}
-            error={error}
-            onReviewed={refetch}
-        />
-    );
-}
-
 export default function ChamaCycles() {
     const { chamaId } = useParams();
 
@@ -232,7 +217,11 @@ function CyclePage({ chamaId }) {
                             <summary className="cursor-pointer font-semibold text-ink">
                                 Treasurer tools
                             </summary>
-                            <TreasurerTools chama={chama} cycle={activeCycle} />
+                            <TreasurerDashboard
+                                key={activeCycle.id}
+                                chama={chama}
+                                cycle={activeCycle}
+                            />
                         </details>
                     )}
 

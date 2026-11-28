@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { getPendingPayments } from "../api/payments";
 
-function usePendingPayments(chamaId) {
+function usePendingPayments(chamaId, roundId) {
     const [payments, setPayments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -26,7 +26,7 @@ function usePendingPayments(chamaId) {
             setLoading(true);
 
             try {
-                const data = await getPendingPayments(chamaId);
+                const data = await getPendingPayments(chamaId, roundId);
 
                 const paymentList = Array.isArray(data)
                     ? data
@@ -55,7 +55,7 @@ function usePendingPayments(chamaId) {
         return () => {
             isMounted = false;
         };
-    }, [chamaId, refreshKey]);
+    }, [chamaId, roundId, refreshKey]);
 
     return {
         payments,

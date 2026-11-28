@@ -5,6 +5,8 @@ export const getPendingPayments = async (chamaId) => {
         params: {
             status: "pending",
             chama: chamaId,
+            round: roundId, 
+            manual_only: "true",
         },
     });
 

@@ -42,3 +42,8 @@ export const rejectPayout = async (payoutId, rejectionReason) => {
 
     return response.data;
 };
+
+export const startB2CPayout = async (roundId) => {
+    const response = await api.post(`transactions/rounds/${roundId}/b2c-payout/`);
+    return response.data;
+};

@@ -381,6 +381,8 @@ class TransactionViewSet(
             queryset = queryset.filter(
                 contribution__round__cycle__chama_id=chama_id
             )
+        if self.request.query_params.get("manual_only") == "true":
+            queryset = queryset.filter(phone_number__isnull=True)    
         return queryset
 
     def perform_create(self, serializer):

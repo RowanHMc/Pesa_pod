@@ -1,11 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import {
-    getChamaPayouts,
-    recordPayout,
-    confirmPayout,
-    rejectPayout,
-} from "../api/payouts";
+import { getChamaPayouts, recordPayout, confirmPayout, rejectPayout,} from "../api/payouts";
 
 function usePayouts(chamaId) {
     const [payouts, setPayouts] = useState([]);
