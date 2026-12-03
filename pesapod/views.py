@@ -1,5 +1,5 @@
 from django.db import transaction
-from django.db.models import Count, OuterRef, Q, Subquery
+from django.db.models import Count, OuterRef, Q, Subquery, Sum
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -7,6 +7,8 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
+from decimal import Decimal
+from transactions.models import Payout, Transaction
 
 from .models import Chama, ChamaInvitation, Membership
 from .permissions import (
@@ -117,6 +119,7 @@ class ChamaViewSet(
         "propose_invitation": [IsActiveMember],
         "cancel_invitation": [IsActiveMember],
         "leave": [IsActiveMember],
+        "financial_summary": [IsChairperson]
     }
 
     def get_permissions(self):
@@ -400,7 +403,32 @@ class ChamaViewSet(
         return Response(
             MembershipSerializer(target, context=self.get_serializer_context()).data
         )
+    @action(detail=True, methods=["get"], url_path="financial-summary")
+    def financial_summary(self, request, pk=None):
+        chama = self.get_object()
 
+        confirmed_contributions = Transaction.objects.filter(
+            contribution__round__cycle__chama=chama,
+            status=Transaction.Status.CONFIRMED,
+        )
+        payouts = Payout.objects.filter(round__cycle__chama=chama)
+
+        def total_amount(queryset):
+            total = queryset.aggregate(total=Sum("amount"))["total"]
+            return format(total if total is not None else Decimal("0.00"), ".2f")
+
+        return Response({
+            "confirmed_contributions": total_amount(confirmed_contributions),
+            "confirmed_payouts": total_amount(
+                payouts.filter(status=Payout.Status.CONFIRMED)
+            ),
+            "awaiting_receipt": total_amount(
+                payouts.filter(status=Payout.Status.SENT)
+            ),
+            "disputed_payouts": total_amount(
+                payouts.filter(status=Payout.Status.REJECTED)
+            ),
+        })
 
 class InvitationViewSet(
     ListResponseMixin,

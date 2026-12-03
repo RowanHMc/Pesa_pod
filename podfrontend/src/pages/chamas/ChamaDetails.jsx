@@ -198,6 +198,20 @@ function ChamaDetails() {
                         View savings cycles, contributions, and payout schedules.
                     </p>
                 </Link>
+                {chama.my_role === "chairperson" && (
+                <Link
+                    to={`/dashboard/chamas/${chamaId}/financial-insight`}
+                    className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-powder hover:bg-powder-light"
+                >
+                    <div className="flex items-center gap-3">
+                        <Wallet size={22} className="text-orange" aria-hidden="true" />
+                        <h2 className="font-semibold text-ink">Financial Insight</h2>
+                    </div>
+                    <p className="mt-2 text-sm text-muted">
+                        See what’s been collected and where the payout stands.
+                    </p>
+                </Link>
+            )}
             </div>
         </div>
     );

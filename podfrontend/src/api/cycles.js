@@ -19,6 +19,22 @@ export const getChamaRounds = async (cycleId) => {
     return response.data;
 };
 
+export const getCurrentCycleRound = async (cycleId) => {
+    const responses = await Promise.all(
+        ["active", "collected"].map((status) =>
+            api.get("transactions/rounds/", {
+                params: { cycle: cycleId, status },
+            }),
+        ),
+    );
+
+    const rounds = responses.flatMap(({ data }) =>
+        Array.isArray(data) ? data : (data.results ?? []),
+    );
+
+    return rounds[0] ?? null;
+};
+
 // Fetch cycles belonging to a specific chama.
 export const getChamaCycles = async (chamaId, status) => {
     const response = await api.get("transactions/cycles/", {

@@ -55,3 +55,7 @@ export const transferChair = async (chamaId, membershipId) => {
     );
     return response.data;
 };
+export const getChamaFinancialSummary = async (chamaId) => {
+    const response = await api.get(`chamas/${chamaId}/financial-summary/`);
+    return response.data;
+};

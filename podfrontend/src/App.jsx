@@ -21,6 +21,7 @@ import ChamaDetails from "./pages/chamas/ChamaDetails";
 // import ActiveCycles from "./pages/cycles/ActiveCycles";
 import MemberManagement from "./pages/chamas/MemberManagement";
 import ChamaCycles from "./pages/cycles/ChamaCycles";
+import ChamaFinancialInsight from "./pages/chamas/FinancialInsight";
 
 function App() {
     return (
@@ -47,6 +48,7 @@ function App() {
                 <Route path="chamas/:chamaId" element={<ChamaDetails/>} />
                 <Route path="chamas/:chamaId/member-management" element={<MemberManagement/>} />
                 <Route path="chamas/:chamaId/cycles" element={<ChamaCycles/>} />
+                <Route path="chamas/:chamaId/financial-insight" element={<ChamaFinancialInsight/>} />
 
             </Route>
         </Routes>
