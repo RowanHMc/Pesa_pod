@@ -46,3 +46,18 @@ export const rejectPayment = async (paymentId, rejectionReason) => {
 
     return response.data;
 };
+
+export const startStkPayment = async (contributionId, phoneNumber) => {
+    const response = await api.post(
+        `transactions/contributions/${contributionId}/stk-push/`,
+        { phone_number: phoneNumber },
+    );
+    return response.data;
+};
+
+export const refreshStkPayment = async (paymentId) => {
+    const response = await api.post(
+        `transactions/payments/${paymentId}/stk-status/`,
+    );
+    return response.data;
+};

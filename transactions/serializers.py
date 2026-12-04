@@ -216,6 +216,10 @@ def _normalise_reference(value):
 
 class TransactionSerializer(serializers.ModelSerializer):
     contribution = MyContributionField()
+    is_stk = serializers.SerializerMethodField()
+
+    def get_is_stk(self, obj):
+        return obj.phone_number is not None
     reported_by_username = serializers.CharField(
         source="reported_by.username", read_only=True
     )
@@ -242,6 +246,7 @@ class TransactionSerializer(serializers.ModelSerializer):
             "reviewed_by_username",
             "amount",
             "method",
+            "is_stk",
             "reference",
             "status",
             "rejection_reason",
