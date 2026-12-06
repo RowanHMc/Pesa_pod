@@ -324,6 +324,8 @@ class PayoutSerializer(serializers.ModelSerializer):
             'confirmed_by_username',
             'confirmation_note',
             "created_at",
+            "daraja_result_code",
+            "daraja_result_description",
             "responded_at",
         ]
         read_only_fields = [
@@ -341,6 +343,8 @@ class PayoutSerializer(serializers.ModelSerializer):
             'confirmed_by_username',
             'confirmation_note',
             "created_at",
+            "daraja_result_code",
+            "daraja_result_description",
             "responded_at",
         ]
 
