@@ -1,5 +1,4 @@
 import uuid
-
 from django.db.models import Count, OuterRef, Q, Subquery
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -271,7 +270,14 @@ class SavingsRoundViewSet(
     @action(detail=True, methods=["post"], url_path="b2c-payout")
     def b2c_payout(self, request, pk=None):
         round_ = self.get_object()
-        payout = b2c.start_payout(request.user, round_.pk)
+        serializer = STKPushSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        payout = b2c.start_payout(
+            request.user,
+            round_.pk,
+            serializer.validated_data["phone_number"],
+        )
 
         if payout.status == Payout.Status.PENDING:
             response_status = status.HTTP_202_ACCEPTED
@@ -282,6 +288,23 @@ class SavingsRoundViewSet(
 
         return Response(PayoutSerializer(payout).data, status=response_status)
 
+    @b2c_payout.mapping.get
+    def b2c_payout_details(self, request, pk=None):
+        round_ = self.get_object()
+        services.require_role(
+            request.user,
+            round_.cycle.chama_id,
+            Membership.Role.TREASURER,
+            "Only the treasurer can view payout details.",
+        )
+
+        recipient = round_.recipient.user
+        return Response({
+            "recipient_username": recipient.username,
+            "phone_number": recipient.phone_number or "",
+            "amount": format(services.round_pot(round_), ".2f"),
+        })
+    
 class ContributionViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,

@@ -18,7 +18,7 @@ CALLBACK_SALT = "transactions.daraja.b2c"
 
 
 @transaction.atomic
-def _reserve_payout(user, round_id):
+def _reserve_payout(user, round_id, phone_number):
     chama, cycle, round_ = services.lock_round(round_id)
     services.require_role(
         user,
@@ -40,11 +40,12 @@ def _reserve_payout(user, round_id):
         raise ValidationError("B2C requires a whole-shilling payout of at least KES 1.")
 
     recipient = round_.recipient
-    phone = (recipient.user.phone_number or "").removeprefix("+")
+    phone = phone_number
     if not recipient.is_active or not recipient.user.is_active:
         raise ValidationError("The payout recipient is no longer active.")
     if not re.fullmatch(r"254[17][0-9]{8}", phone):
         raise ValidationError("The recipient needs a valid Kenyan mobile number.")
+
 
     payout_id = uuid.uuid4()
     return Payout.objects.create(
@@ -59,7 +60,7 @@ def _reserve_payout(user, round_id):
     )
 
 
-def start_payout(user, round_id):
+def start_payout(user, round_id, phone_number):
     if settings.DARAJA_ENVIRONMENT != "sandbox" or not all((
         settings.DARAJA_B2C_SHORTCODE,
         settings.DARAJA_B2C_INITIATOR_NAME,
@@ -79,7 +80,7 @@ def start_payout(user, round_id):
     ):
         raise ValidationError("Configure a public HTTPS origin for B2C callbacks.")
 
-    payout = _reserve_payout(user, round_id)
+    payout = _reserve_payout(user, round_id, phone_number)
 
     signer = signing.Signer(salt=CALLBACK_SALT)
     result_query = urlencode({"attempt": signer.sign(f"{payout.pk}:result")})
@@ -227,3 +228,5 @@ def process_timeout(attempt):
             "Daraja reported a queue timeout. The transfer outcome is unknown."
         ),
     )
+
+     

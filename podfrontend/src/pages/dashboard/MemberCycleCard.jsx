@@ -210,8 +210,8 @@ function MemberCycleCard({ cycle }) {
                             return (
                                 <div
                                     key={contribution.id}
-                                    className="border border-slate-100 rounded-lg p-4"
-                                >
+                                    className="border border-slate-100 rounded-lg p-4">
+                               
                                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                         <div>
                                             <p className="font-medium text-ink">

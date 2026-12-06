@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { confirmPayment, rejectPayment } from "../../api/payments";
-import { startB2CPayout } from "../../api/payouts";
+import { startB2CPayout, getB2CPayoutDetails } from "../../api/payouts";
 import usePendingPayments from "../../hooks/usePendingPayments";
 import usePayouts from "../../hooks/usePayouts";
 import useTreasurerOverview from "../../hooks/useTreasurerOverview";
@@ -26,6 +26,8 @@ export default function TreasurerDashboard({ chama, cycle }) {
     const [refreshVersion, setRefreshVersion] = useState(0);
     const [busy, setBusy] = useState(false);
     const [actionError, setActionError] = useState("");
+    const [payoutDetails, setPayoutDetails] = useState(null);
+    const [payoutPhone, setPayoutPhone] = useState("");
 
     const overview = useTreasurerOverview(cycle, refreshVersion);
     const { round, contributions, confirmedAmount, expectedAmount, overdueCount } = overview;
@@ -60,12 +62,41 @@ export default function TreasurerDashboard({ chama, cycle }) {
         }
     }
 
-    function sendPayout() {
-        if (!canSend || !window.confirm(`Send the Round ${round.round_number} payout to ${round.recipient_username}?`)) {
-            return;
-        }
+    async function openPayoutForm() {
+        if (busy || !canSend) return;
 
-        void runAction(() => startB2CPayout(round.id));
+        setBusy(true);
+        setActionError("");
+
+        try {
+            const details = await getB2CPayoutDetails(round.id);
+            setPayoutDetails({ ...details, roundId: round.id });
+            setPayoutPhone(details.phone_number ?? "");
+        } catch (error) {
+            setActionError(
+                error.response?.data?.detail || "Couldn’t load the payout details.",
+            );
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    function sendPayout(event) {
+        event.preventDefault();
+        const phone = payoutPhone.trim();
+
+        if (busy || !canSend || !phone || payoutDetails?.roundId !== round.id) return;
+
+        const confirmed = window.confirm(
+            `Send ${currency.format(Number(payoutDetails.amount))} for ` +
+            `${payoutDetails.recipient_username} to ${phone} in the Daraja sandbox?`,
+        );
+        if (!confirmed) return;
+
+        void runAction(async () => {
+            await startB2CPayout(round.id, phone);
+            setPayoutDetails(null);
+        });
     }
 
     function rejectReport(paymentId) {
@@ -130,10 +161,54 @@ export default function TreasurerDashboard({ chama, cycle }) {
                 {payoutData.error && <p role="alert" className="text-sm text-red-700">{payoutData.error}</p>}
                 {canSend && (
                     <>
-                        <button type="button" disabled={busy || overview.loading} onClick={sendPayout}
-                            className={`${button} bg-orange-light text-ink`}>
+                    {payoutDetails?.roundId === round.id ? (
+                        <form onSubmit={sendPayout} className="space-y-3">
+                            <p className="text-sm text-muted">
+                                Sandbox payout · {payoutDetails.recipient_username} ·{" "}
+                                {currency.format(Number(payoutDetails.amount))}
+                            </p>
+
+                            <label className="block text-sm font-semibold text-ink">
+                                M-Pesa destination number
+                                <input
+                                    type="tel"
+                                    value={payoutPhone}
+                                    onChange={(event) => setPayoutPhone(event.target.value)}
+                                    autoComplete="off"
+                                    required
+                                    disabled={busy}
+                                    className="mt-1 block w-full rounded-lg border border-slate-200 px-3 py-2"
+                                />
+                            </label>
+
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="submit"
+                                    disabled={busy || overview.loading || !payoutPhone.trim()}
+                                    className={`${button} bg-orange-light text-ink`}
+                                >
+                                    {busy ? "Sending…" : "Send payout"}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => setPayoutDetails(null)}
+                                    className={button}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    ) : (
+                        <button
+                            type="button"
+                            disabled={busy || overview.loading}
+                            onClick={openPayoutForm}
+                            className={`${button} bg-orange-light text-ink`}
+                        >
                             Send M-Pesa payout
                         </button>
+                    )}
                         <details className="text-sm">
                             <summary className="cursor-pointer font-medium">Record an external payout</summary>
                             <form onSubmit={recordExternalPayout} className="mt-3 flex flex-wrap gap-2">
