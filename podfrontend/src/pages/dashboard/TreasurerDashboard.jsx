@@ -102,7 +102,7 @@ export default function TreasurerDashboard({ chama, cycle }) {
     function rejectReport(paymentId) {
         const reason = window.prompt("Why are you rejecting this payment report?")?.trim();
         if (reason) void runAction(() => rejectPayment(paymentId, reason));
-    }
+    } 
 
     function recordExternalPayout(event) {
         event.preventDefault();
@@ -137,7 +137,7 @@ export default function TreasurerDashboard({ chama, cycle }) {
                     <h2 className="font-bold">Round {round.round_number}</h2>
                     <button type="button" className={button} disabled={busy || overview.loading}
                         onClick={() => void runAction(() => payoutData.refreshPayouts())}>
-                        Refresh status
+                        Refresh status 
                     </button>
                 </div>
                 <p className="text-sm text-muted">Due {round.due_date} · Recipient {round.recipient_username}</p>

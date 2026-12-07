@@ -9,8 +9,9 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from . import daraja, services
 from .models import Contribution, SavingsCycle, SavingsRound, Transaction
+import logging
 
-
+logger = logging.getLogger(__name__)
 # Cancellation, an unreachable handset, or an invalid PIN.
 FINAL_FAILURE_CODES = {"1032", "1037", "2001"}
 CALLBACK_SALT = "transactions.daraja.stk-callback"
@@ -179,6 +180,12 @@ def refresh_checkout(payment):
 
 def _apply_checkout_result(payment, result):
     code = str(result.get("ResultCode"))
+    logger.warning(
+        "Daraja STK result for payment %s: ResultCode=%r, ResponseCode=%r",
+        payment.pk,
+        result.get("ResultCode"),
+        result.get("ResponseCode"),
+    )
     if code != "0" and code not in FINAL_FAILURE_CODES:
         return payment
 
