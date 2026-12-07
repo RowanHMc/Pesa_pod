@@ -181,10 +181,11 @@ def refresh_checkout(payment):
 def _apply_checkout_result(payment, result):
     code = str(result.get("ResultCode"))
     logger.warning(
-        "Daraja STK result for payment %s: ResultCode=%r, ResponseCode=%r",
+        "Daraja STK result for payment %s: ResultCode=%r, ResponseCode=%r, ResultDesc=%r",
         payment.pk,
         result.get("ResultCode"),
         result.get("ResponseCode"),
+        str(result.get("ResultDesc") or "")[:200],
     )
     if code != "0" and code not in FINAL_FAILURE_CODES:
         return payment
